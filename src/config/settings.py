@@ -10,6 +10,7 @@ class Settings(BaseSettings):
     app_port: int = 8000
     log_level: str = "INFO"
     api_v1_prefix: str = "/api/v1"
+    cors_allowed_origins: str = ""
 
     model_config = SettingsConfigDict(
         env_file=".env",
@@ -17,6 +18,21 @@ class Settings(BaseSettings):
         extra="ignore",
         case_sensitive=False,
     )
+
+    def get_cors_allowed_origins(self) -> list[str]:
+        configured_origins = [
+            origin.strip()
+            for origin in self.cors_allowed_origins.split(",")
+            if origin.strip()
+        ]
+
+        if configured_origins:
+            return configured_origins
+
+        if self.app_env.lower() == "development":
+            return ["*"]
+
+        return []
 
 
 @lru_cache

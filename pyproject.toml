@@ -14,7 +14,13 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-dev = ["httpx", "pytest", "pytest-asyncio", "ruff"]
+dev = [
+  "httpx",
+  "pytest",
+  "pytest-asyncio",
+  "ruff",
+  "mypy",
+]
 
 [tool.setuptools.packages.find]
 include = ["src*"]
