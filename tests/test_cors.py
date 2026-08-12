@@ -1,8 +1,8 @@
-from src.config.settings import Settings
+from src.config.settings import AppSettings
 
 
 def test_development_allows_all_origins_by_default() -> None:
-    app_settings = Settings.model_validate(
+    app_settings = AppSettings.model_validate(
         {
             "app_env": "development",
             "cors_allowed_origins": "",
@@ -13,7 +13,7 @@ def test_development_allows_all_origins_by_default() -> None:
 
 
 def test_production_denies_cross_origin_by_default() -> None:
-    app_settings = Settings.model_validate(
+    app_settings = AppSettings.model_validate(
         {
             "app_env": "production",
             "cors_allowed_origins": "",
@@ -24,7 +24,7 @@ def test_production_denies_cross_origin_by_default() -> None:
 
 
 def test_production_uses_configured_origins() -> None:
-    app_settings = Settings.model_validate(
+    app_settings = AppSettings.model_validate(
         {
             "app_env": "production",
             "cors_allowed_origins": (
@@ -41,7 +41,7 @@ def test_production_uses_configured_origins() -> None:
 
 
 def test_cors_origins_are_trimmed() -> None:
-    app_settings = Settings.model_validate(
+    app_settings = AppSettings.model_validate(
         {
             "app_env": "production",
             "cors_allowed_origins": (

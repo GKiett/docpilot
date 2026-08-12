@@ -2,14 +2,14 @@ from fastapi import APIRouter, Request, status
 from fastapi.responses import JSONResponse
 
 from src.api.dependencies.readiness import dependencies_are_ready
-from src.config.settings import settings
+from src.api.dependencies.settings import SettingsDep
 from src.schemas.health import HealthResponse
 
 router = APIRouter(tags=["system"])
 
 
 @router.get("/health", response_model=HealthResponse)
-async def health() -> HealthResponse:
+async def health(settings: SettingsDep) -> HealthResponse:
     return HealthResponse(
         service=settings.app_name,
         status="healthy",
@@ -18,7 +18,10 @@ async def health() -> HealthResponse:
 
 
 @router.get("/ready", response_model=HealthResponse)
-async def ready(request: Request) -> HealthResponse | JSONResponse:
+async def ready(
+    request: Request,
+    settings: SettingsDep,
+) -> HealthResponse | JSONResponse:
     application_ready = bool(
         getattr(request.app.state, "ready", False)
     )

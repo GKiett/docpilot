@@ -6,6 +6,7 @@ from fastapi.testclient import TestClient
 
 from src.api.dependencies.readiness import register_readiness_check
 from src.api.routers.system import router as system_router
+from src.config.settings import Settings
 
 
 @asynccontextmanager
@@ -20,6 +21,13 @@ async def readiness_lifespan(app: FastAPI) -> AsyncIterator[None]:
 
 def create_readiness_test_app() -> FastAPI:
     test_app = FastAPI(lifespan=readiness_lifespan)
+
+    test_app.state.settings = Settings.model_validate(
+        {
+            "app_env": "development",
+        }
+    )
+
     test_app.include_router(system_router)
 
     return test_app
