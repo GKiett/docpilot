@@ -1,0 +1,87 @@
+name: docpilot
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    profiles:
+      - core
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: docpilot
+      POSTGRES_USER: docpilot
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB",
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+    networks:
+      - core
+
+  redis-stack:
+    image: redis/redis-stack:7.4.0-v6
+    profiles:
+      - core
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+      - "8002:8001"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "redis-cli",
+          "ping",
+        ]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 10s
+    networks:
+      - core
+
+  chromadb:
+    build:
+      context: ./chromadb
+      dockerfile: Dockerfile
+    profiles:
+      - core
+    restart: unless-stopped
+    ports:
+      - "8001:8000"
+    volumes:
+      - chroma_data:/data
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "curl",
+          "-fsS",
+          "http://localhost:8000/api/v2/heartbeat",
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 15s
+    networks:
+      - core
+
+volumes:
+  postgres_data:
+  redis_data:
+  chroma_data:
+
+networks:
+  core:
+    driver: bridge

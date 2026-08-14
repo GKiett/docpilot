@@ -8,14 +8,17 @@ version = "0.1.0"
 description = "RAG assistant for technical documentation"
 requires-python = ">=3.12,<3.13"
 dependencies = [
+  "asyncpg",
   "fastapi",
-  "uvicorn[standard]",
+  "httpx",
   "pydantic-settings",
+  "redis",
+  "sqlalchemy",
+  "uvicorn[standard]",
 ]
 
 [project.optional-dependencies]
 dev = [
-  "httpx",
   "pytest",
   "pytest-asyncio",
   "ruff",

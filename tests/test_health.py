@@ -1,9 +1,26 @@
+from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from src.main import app
+from src.config.settings import Settings
+from src.main import create_app
+
+
+def create_system_test_app() -> FastAPI:
+    settings = Settings.model_validate(
+        {
+            "app_env": "development",
+        }
+    )
+
+    return create_app(
+        settings,
+        readiness_checks={},
+    )
 
 
 def test_health_endpoint() -> None:
+    app = create_system_test_app()
+
     with TestClient(app) as client:
         response = client.get("/health")
 
@@ -12,6 +29,8 @@ def test_health_endpoint() -> None:
 
 
 def test_ready_endpoint() -> None:
+    app = create_system_test_app()
+
     with TestClient(app) as client:
         response = client.get("/ready")
 
@@ -20,6 +39,7 @@ def test_ready_endpoint() -> None:
 
 
 def test_system_endpoints_are_not_under_api_v1() -> None:
+    app = create_system_test_app()
     api_v1_prefix = app.state.settings.api_v1_prefix
 
     with TestClient(app) as client:
@@ -28,3 +48,21 @@ def test_system_endpoints_are_not_under_api_v1() -> None:
 
     assert health_response.status_code == 404
     assert ready_response.status_code == 404
+
+
+def test_create_app_registers_core_readiness_checks() -> None:
+    settings = Settings.model_validate(
+        {
+            "app_env": "development",
+        }
+    )
+
+    app = create_app(settings)
+
+    registered_checks = set(app.state.readiness_checks)
+
+    assert registered_checks == {
+        "postgres",
+        "redis",
+        "chromadb",
+    }
